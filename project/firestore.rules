@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow read access to all apps for everyone
+    match /apps/{appId} {
+      allow read: if true;
+      
+      // Only allow admin users to create/update/delete apps
+      allow create, update, delete: if request.auth != null 
+        && request.auth.token.email in [
+          'archanakumariak117@gmail.com',
+          'admin1@example.com', 
+          'admin2@example.com'
+        ];
+    }
+    
+    // Deny all other access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
